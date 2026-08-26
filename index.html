@@ -481,7 +481,7 @@
 
     <script>
     // กำหนด LINE ID ของร้าน
-    const LINE_STORE_ID = "@raweechon"; 
+    const LINE_STORE_ID = "starpech"; 
 
     function calculateTotal() {
         // Base
@@ -565,7 +565,7 @@
         const encodedMessage = encodeURIComponent(message);
         
         // ลิงก์สำหรับส่งข้อความและระบุส่งถึง LINE OA: @raweechon
-        const lineRedirectUrl = `https://line.me/R/oaMessage/${LINE_STORE_ID}/?${encodedMessage}`;
+        const lineRedirectUrl = `https://line.me/ti/p/${LINE_STORE_ID}/?${encodedMessage}`;
 
         // เปิดแอปพลิเคชัน LINE เพื่อส่งข้อความ
         window.open(lineRedirectUrl, '_blank');
