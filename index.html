@@ -479,100 +479,214 @@
         </div>
     </div>
 
-    <script>
-    // กำหนด LINE ID ของร้าน
-    const LINE_STORE_ID = "starpech"; 
+<script>
+    // LINE Official Account ของร้าน
+    const LINE_STORE_ID = "@783zqltg";
 
     function calculateTotal() {
         // Base
-        const baseElement = document.querySelector('input[name="base"]:checked');
-        const baseName = baseElement ? baseElement.value : '';
-        const basePrice = baseElement ? parseInt(baseElement.getAttribute('data-price')) : 0;
+        const baseElement =
+            document.querySelector('input[name="base"]:checked');
+
+        const baseName = baseElement
+            ? baseElement.value
+            : "";
+
+        const basePrice = baseElement
+            ? Number(baseElement.dataset.price) || 0
+            : 0;
 
         // Size
-        const sizeElement = document.querySelector('input[name="size"]:checked');
-        const sizeName = sizeElement ? sizeElement.value : '';
-        const sizePrice = sizeElement ? parseInt(sizeElement.getAttribute('data-price')) : 0;
+        const sizeElement =
+            document.querySelector('input[name="size"]:checked');
+
+        const sizeName = sizeElement
+            ? sizeElement.value
+            : "";
+
+        const sizePrice = sizeElement
+            ? Number(sizeElement.dataset.price) || 0
+            : 0;
 
         // Toppings
-        const toppingElements = document.querySelectorAll('input[name="topping"]:checked');
-        let toppingPriceSum = 0;
-        let toppingNames = [];
+        const toppingElements =
+            document.querySelectorAll(
+                'input[name="topping"]:checked'
+            );
 
-        toppingElements.forEach(item => {
-            toppingPriceSum += parseInt(item.getAttribute('data-price'));
+        let toppingPriceSum = 0;
+        const toppingNames = [];
+
+        toppingElements.forEach((item) => {
+            toppingPriceSum +=
+                Number(item.dataset.price) || 0;
+
             toppingNames.push(item.value);
         });
 
-        // Calculate Grand Total
-        const total = basePrice + sizePrice + toppingPriceSum;
+        // คำนวณราคารวม
+        const total =
+            basePrice +
+            sizePrice +
+            toppingPriceSum;
 
-        // Update UI Summary
-        document.getElementById('sum-base').innerText = baseName + ` (${basePrice}฿)`;
-        document.getElementById('sum-size').innerText = sizeName + (sizePrice > 0 ? ` (+${sizePrice}฿)` : '');
-        document.getElementById('sum-topping-count').innerText = toppingNames.length + " รายการ";
-        
-        if (toppingNames.length > 0) {
-            document.getElementById('sum-toppings-detail').innerText = "- " + toppingNames.join("\n- ");
-        } else {
-            document.getElementById('sum-toppings-detail').innerText = "- ไม่มีท็อปปิ้ง -";
-        }
+        // แสดงข้อมูลในส่วนสรุปรายการ
+        document.getElementById("sum-base").innerText =
+            baseName
+                ? `${baseName} (${basePrice}฿)`
+                : "ยังไม่ได้เลือก";
 
-        document.getElementById('sum-total').innerText = total + " ฿";
+        document.getElementById("sum-size").innerText =
+            sizeName
+                ? sizeName +
+                  (sizePrice > 0
+                      ? ` (+${sizePrice}฿)`
+                      : "")
+                : "ยังไม่ได้เลือก";
+
+        document.getElementById(
+            "sum-topping-count"
+        ).innerText =
+            `${toppingNames.length} รายการ`;
+
+        document.getElementById(
+            "sum-toppings-detail"
+        ).innerText =
+            toppingNames.length > 0
+                ? "- " + toppingNames.join("\n- ")
+                : "- ไม่มีท็อปปิ้ง -";
+
+        document.getElementById(
+            "sum-total"
+        ).innerText = `${total} ฿`;
 
         return {
             baseName,
+            basePrice,
             sizeName,
+            sizePrice,
             toppingNames,
+            toppingPriceSum,
             total
         };
     }
 
     function sendToLine() {
-        const name = document.getElementById('cust-name').value.trim();
-        const phone = document.getElementById('cust-phone').value.trim();
-        const address = document.getElementById('cust-address').value.trim();
+        const name = document
+            .getElementById("cust-name")
+            .value
+            .trim();
 
-        if (!name || !phone) {
-            alert("กรุณากรอกชื่อและเบอร์โทรศัพท์ก่อนกดสั่งซื้อครับ");
+        const phone = document
+            .getElementById("cust-phone")
+            .value
+            .trim();
+
+        const address = document
+            .getElementById("cust-address")
+            .value
+            .trim();
+
+        // ตรวจสอบชื่อ
+        if (!name) {
+            alert("กรุณากรอกชื่อผู้สั่งซื้อครับ");
+            document.getElementById("cust-name").focus();
+            return;
+        }
+
+        // ตรวจสอบเบอร์โทร
+        if (!phone) {
+            alert("กรุณากรอกเบอร์โทรศัพท์ครับ");
+            document.getElementById("cust-phone").focus();
             return;
         }
 
         const currentOrder = calculateTotal();
 
-        // จัดข้อความสรุปออเดอร์
-        let message = `🛒 *ออเดอร์ใหม่จากสั่งผ่านเว็บ*\n`;
-        message += `------------------------------\n`;
-        message += `🥣 *เบสโยเกิร์ต:* ${currentOrder.baseName}\n`;
-        message += `📏 *ขนาด:* ${currentOrder.sizeName}\n`;
-        
+        // ตรวจสอบการเลือกเบส
+        if (!currentOrder.baseName) {
+            alert("กรุณาเลือกเบสโยเกิร์ตครับ");
+            return;
+        }
+
+        // ตรวจสอบการเลือกขนาด
+        if (!currentOrder.sizeName) {
+            alert("กรุณาเลือกขนาดครับ");
+            return;
+        }
+
+        // สร้างข้อความคำสั่งซื้อ
+        let message = "";
+
+        message += "🛒 ออเดอร์ใหม่จากเว็บไซต์\n";
+        message += "------------------------------\n";
+
+        message +=
+            `🥣 เบสโยเกิร์ต: ${currentOrder.baseName}`;
+        message +=
+            ` (${currentOrder.basePrice} บาท)\n`;
+
+        message +=
+            `📏 ขนาด: ${currentOrder.sizeName}`;
+
+        if (currentOrder.sizePrice > 0) {
+            message +=
+                ` (+${currentOrder.sizePrice} บาท)`;
+        }
+
+        message += "\n";
+
+        // รายการท็อปปิ้ง
         if (currentOrder.toppingNames.length > 0) {
-            message += `🍓 *ท็อปปิ้ง:*\n  • ` + currentOrder.toppingNames.join("\n  • ") + `\n`;
+            message += "🍓 ท็อปปิ้ง:\n";
+
+            message +=
+                "  • " +
+                currentOrder.toppingNames.join("\n  • ") +
+                "\n";
         } else {
-            message += `🍓 *ท็อปปิ้ง:* ไม่ใส่ท็อปปิ้ง\n`;
+            message +=
+                "🍓 ท็อปปิ้ง: ไม่ใส่ท็อปปิ้ง\n";
         }
 
-        message += `------------------------------\n`;
-        message += `💰 *ราคารวม:* ${currentOrder.total} บาท\n`;
-        message += `------------------------------\n`;
-        message += `👤 *ชื่อลูกค้า:* ${name}\n`;
-        message += `📞 *เบอร์โทร:* ${phone}\n`;
+        message += "------------------------------\n";
+        message +=
+            `💰 ราคารวม: ${currentOrder.total} บาท\n`;
+
+        message += "------------------------------\n";
+        message += `👤 ชื่อลูกค้า: ${name}\n`;
+        message += `📞 เบอร์โทร: ${phone}\n`;
+
         if (address) {
-            message += `📍 *ที่อยู่/หมายเหตุ:* ${address}\n`;
+            message +=
+                `📍 สถานที่จัดส่ง/หมายเหตุ: ${address}\n`;
         }
 
-        // Encode ข้อความสำหรับส่งผ่าน URL
-        const encodedMessage = encodeURIComponent(message);
-        
-        // ลิงก์สำหรับส่งข้อความและระบุส่งถึง LINE OA: @raweechon
-        const lineRedirectUrl = `https://line.me/ti/p/${LINE_STORE_ID}/?${encodedMessage}`;
+        message += "------------------------------\n";
+        message +=
+            "กรุณาตรวจสอบรายการและยืนยันคำสั่งซื้อ";
 
-        // เปิดแอปพลิเคชัน LINE เพื่อส่งข้อความ
-        window.open(lineRedirectUrl, '_blank');
+        // แปลงข้อความและ LINE ID สำหรับ URL
+        const encodedMessage =
+            encodeURIComponent(message);
+
+        const encodedLineId =
+            encodeURIComponent(LINE_STORE_ID);
+
+        // เปิดห้องแชต LINE OA @783zqltg
+        const lineRedirectUrl =
+            `https://line.me/R/oaMessage/` +
+            `${encodedLineId}/?${encodedMessage}`;
+
+        // เปิด LINE ในหน้าเดียวกัน
+        window.location.href = lineRedirectUrl;
     }
 
-    // คำนวณราคาเริ่มต้นเมื่อโหลดหน้าเว็บ
-    calculateTotal();
-    </script>
+    // คำนวณราคาเมื่อหน้าเว็บโหลดเสร็จ
+    document.addEventListener(
+        "DOMContentLoaded",
+        calculateTotal
+    );
+</script>
 </body>
 </html>
